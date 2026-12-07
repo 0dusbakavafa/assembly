@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>BLACK // ASSEMBLY PATCH</title>
+<style>
+:root{color-scheme:dark;--bg:#050505;--surface:#0c0c0c;--surface2:#111;--line:#292929;--line2:#444;--white:#f5f5f5;--muted:#999;--soft:#c9c9c9;--ok:#d8d8d8;--warn:#f0f0f0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(135deg,transparent 0 48%,#ffffff04 48.1% 48.3%,transparent 48.4%),radial-gradient(ellipse at 50% -30%,#ffffff12,transparent 58%);z-index:-1}
+.shell{width:min(920px,calc(100% - 32px));margin:0 auto;padding:38px 0 54px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #666;display:grid;place-items:center;font-weight:900;font-size:19px;letter-spacing:-2px;background:#101010}
+.brandname{font-weight:850;letter-spacing:.13em;font-size:13px}.brandsub{font-size:10px;letter-spacing:.18em;color:#777;margin-top:3px}
+.status-chip{border:1px solid #484848;border-radius:999px;padding:7px 11px;color:#bbb;font-size:10px;letter-spacing:.14em;white-space:nowrap}
+.hero{padding:35px 0 26px}.eyebrow{font-size:10px;letter-spacing:.22em;color:#888;font-weight:750}
+h1{font-size:clamp(30px,6vw,51px);letter-spacing:-.055em;line-height:1.02;margin:11px 0 10px;font-weight:850}
+.hero p{color:var(--muted);max-width:610px;margin:0;font-size:14px}
+.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.file-card{border:1px solid var(--line);background:linear-gradient(155deg,#111,#090909);padding:19px;border-radius:15px;min-width:0}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:7px}
+.number{font-size:10px;color:#777;letter-spacing:.16em}.card-title{font-size:15px;font-weight:760;letter-spacing:.04em}
+.required{font-size:9px;color:#777;border:1px solid #333;padding:4px 7px;border-radius:99px}
+.hint{font-size:12px;color:#888;margin:0 0 15px;min-height:36px}
+.drop{position:relative;display:flex;min-height:150px;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;border:1px dashed #4a4a4a;border-radius:11px;background:#080808;padding:18px;transition:.2s}
+.drop:hover,.drop.drag{border-color:#ddd;background:#101010}
+.file-icon{width:34px;height:34px;border:1px solid #555;border-radius:9px;display:grid;place-items:center;font-size:17px;color:#eee}
+.drop strong{font-size:12px;letter-spacing:.08em}.drop small{color:#777;font-size:10px}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.file-info{display:none;margin-top:12px;padding:11px;background:#080808;border:1px solid #292929;border-radius:9px;overflow-wrap:anywhere}
+.file-name{font-size:12px;font-weight:700;color:#e8e8e8}.file-size{font-size:11px;color:#888;margin-top:3px}.hash{font:10px/1.5 ui-monospace,monospace;color:#aaa;margin-top:7px;word-break:break-all}
+.action-panel{margin-top:15px;padding:20px;border:1px solid #333;border-radius:15px;background:#0b0b0b}
+.action-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.action-top strong{font-size:13px;letter-spacing:.07em}.action-top span{font-size:10px;color:#777;letter-spacing:.12em}
+.method{font-size:12px;color:#aaa;margin:9px 0 17px}
+button{font:inherit;cursor:pointer;border:0}
+.primary{width:100%;padding:15px 18px;border-radius:10px;background:#f2f2f2;color:#050505;font-size:12px;font-weight:900;letter-spacing:.14em;transition:.18s}
+.primary:hover{background:#fff;transform:translateY(-1px)}.primary:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.result{display:none;margin-top:15px;border:1px solid #444;border-radius:12px;padding:16px;background:#090909}
+.result h2{font-size:13px;margin:0 0 7px;letter-spacing:.06em}.result p{font-size:12px;color:#aaa;margin:0 0 12px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.metric{padding:10px;background:#111;border:1px solid #292929;border-radius:8px;min-width:0}.metric b{display:block;font-size:16px}.metric span{font-size:9px;color:#888;letter-spacing:.08em}
+.download{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;background:#eee;color:#050505;padding:11px 15px;border-radius:8px;font-size:11px;font-weight:850;letter-spacing:.08em}
+.warning{display:none;margin-top:12px;padding:12px;border:1px solid #555;background:#111;border-radius:9px;color:#ccc;font-size:11px}
+.warning b{display:block;color:#fff;margin-bottom:4px}
+.footer{border-top:1px solid var(--line);margin-top:22px;padding-top:15px;color:#777;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(max-width:650px){.shell{padding-top:22px}.upload-grid{grid-template-columns:1fr}.hint{min-height:0}.drop{min-height:125px}.metrics{grid-template-columns:1fr 1fr}.status-chip{display:none}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="brand"><div class="mark">B/</div><div><div class="brandname">BLACK ASSEMBLY</div><div class="brandsub">PATCH MIGRATION SYSTEM</div></div></div>
+  <div class="status-chip">LOCAL ENGINE&nbsp; / &nbsp;V1.0</div>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">BINARY UPDATE WORKSPACE</div>
+  <h1>ASSEMBLY<br>PATCH.</h1>
+  <p>Selecione o arquivo-base e o arquivo com alterações. O mecanismo aplica a mesma lógica posicional do seu script Python e gera um novo arquivo para download.</p>
+</section>
+
+<section class="upload-grid">
+  <article class="file-card">
+    <div class="card-head"><div><div class="number">INPUT / 01</div><div class="card-title">ORIGINAL</div></div><div class="required">OBRIGATÓRIO</div></div>
+    <p class="hint">Arquivo original mais recente do jogo. Renomeie como <b>original</b> antes de selecionar.</p>
+    <label class="drop" id="dropOriginal">
+      <span class="file-icon">↑</span><strong>SELECIONAR ORIGINAL</strong><small>DLL · BYTES · ASSETBUNDLE · BIN</small>
+      <input id="original" type="file" aria-label="Selecionar arquivo original">
+    </label>
+    <div class="file-info" id="infoOriginal"></div>
+  </article>
+  <article class="file-card">
+    <div class="card-head"><div><div class="number">INPUT / 02</div><div class="card-title">ALTERADO</div></div><div class="required">OBRIGATÓRIO</div></div>
+    <p class="hint">Arquivo que contém as alterações antigas. Renomeie como <b>alterado</b> antes de selecionar.</p>
+    <label class="drop" id="dropAlterado">
+      <span class="file-icon">↑</span><strong>SELECIONAR ALTERADO</strong><small>PATCH · BYTES · BIN · DLL</small>
+      <input id="alterado" type="file" aria-label="Selecionar arquivo alterado">
+    </label>
+    <div class="file-info" id="infoAlterado"></div>
+  </article>
+</section>
+
+<section class="action-panel">
+  <div class="action-top"><strong>EXECUÇÃO DO PATCH</strong><span>MODE / BYTE OVERLAY</span></div>
+  <div class="method">ORIGINAL preserva o tamanho e os bytes finais não cobertos. ALTERADO sobrescreve os bytes correspondentes desde a posição zero; bytes excedentes são anexados, exatamente como no Python fornecido.</div>
+  <button class="primary" id="run" disabled>ATUALIZAR ASSEMBLY&nbsp; →</button>
+  <div class="warning" id="warning"><b>ATENÇÃO — FORMATOS DIFERENTES</b>Os arquivos parecem ter assinaturas/formats diferentes. A operação posicional pode gerar um arquivo inválido ou não carregável. A ferramenta ainda pode reproduzir o algoritmo Python, mas isso não comprova compatibilidade estrutural.</div>
+  <div class="result" id="result" aria-live="polite">
+    <h2>ARQUIVO GERADO</h2>
+    <p id="summary"></p>
+    <div class="metrics">
+      <div class="metric"><b id="mChanged">—</b><span>BYTES SOBRESCRITOS</span></div>
+      <div class="metric"><b id="mKept">—</b><span>BYTES ORIGINAIS PRESERVADOS</span></div>
+      <div class="metric"><b id="mSize">—</b><span>TAMANHO FINAL</span></div>
+    </div>
+    <a class="download" id="download" href="#" download>↓ &nbsp; BAIXAR ASSEMBLY ATUALIZADA</a>
+    <div class="hash" id="outputHash"></div>
+  </div>
+</section>
+<footer><span>BLACK ASSEMBLY / PRIVATE LOCAL TOOL</span><span>SHA-256 · CLIENT-SIDE PROCESSING</span></footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let originalFile = null, alteredFile = null;
+  let outputUrl = null;
+
+  const sizeText = n => {
+    if (n < 1024) return n + ' B';
+    if (n < 1024*1024) return (n/1024).toFixed(1) + ' KB';
+    return (n/1024/1024).toFixed(2) + ' MB';
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  async function sha256(buffer) {
+    const hash = await crypto.subtle.digest('SHA-256', buffer);
+    return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2,'0')).join('');
+  }
+  function isExpectedName(file, expected) {
+    const base = file.name.toLowerCase().replace(/\.[^.]+$/, '');
+    return base === expected;
+  }
+  function renderInfo(target, file, hash) {
+    const el = $(target);
+    el.style.display = 'block';
+    el.innerHTML = `<div class="file-name">${esc(file.name)}</div><div class="file-size">${sizeText(file.size)} · ${file.size.toLocaleString('pt-BR')} bytes</div><div class="hash">SHA-256: ${hash}</div>`;
+  }
+  function updateButton() { $('run').disabled = !(originalFile && alteredFile); }
+  async function accept(which, file) {
+    if (!file) return;
+    if (outputUrl) { URL.revokeObjectURL(outputUrl); outputUrl = null; }
+    $('result').style.display = 'none';
+    if (which === 'original') {
+      originalFile = file;
+      const hash = await sha256(await file.arrayBuffer());
+      renderInfo('infoOriginal', file, hash);
+      $('dropOriginal').classList.remove('drag');
+      if (!isExpectedName(file, 'original')) showNameHint('original', file);
+    } else {
+      alteredFile = file;
+      const hash = await sha256(await file.arrayBuffer());
+      renderInfo('infoAlterado', file, hash);
+      $('dropAlterado').classList.remove('drag');
+      if (!isExpectedName(file, 'alterado')) showNameHint('alterado', file);
+    }
+    updateButton();
+  }
+  function showNameHint(which, file) {
+    // The role is determined by the selected input; descriptive names are recommended, not mandatory.
+    const info = which === 'original' ? 'infoOriginal' : 'infoAlterado';
+    const el = $(info);
+    el.insertAdjacentHTML('beforeend', `<div class="hash">Papel selecionado: ${which.toUpperCase()}. O nome recomendado é "${which}" (a extensão é livre).</div>`);
+  }
+  $('original').addEventListener('change', e => accept('original', e.target.files[0]));
+  $('alterado').addEventListener('change', e => accept('alterado', e.target.files[0]));
+
+  for (const [id, input] of [['dropOriginal','original'],['dropAlterado','alterado']]) {
+    const zone = $(id);
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault(); zone.classList.remove('drag');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        const dt = new DataTransfer(); dt.items.add(file); $(input).files = dt.files;
+        accept(input, file);
+      }
+    });
+  }
+
+  function magic(bytes) {
+    if (bytes.length >= 7 && String.fromCharCode(...bytes.slice(0,7)) === 'UnityFS') return 'UnityFS';
+    if (bytes.length >= 7 && String.fromCharCode(...bytes.slice(0,7)) === 'UnityRaw') return 'UnityRaw';
+    if (bytes.length >= 2 && bytes[0] === 0x4d && bytes[1] === 0x5a) return 'PE/MZ';
+    if (bytes.length >= 4 && bytes[0] === 0x7f && bytes[1] === 0x45 && bytes[2] === 0x4c && bytes[3] === 0x46) return 'ELF';
+    if (bytes.length >= 4 && bytes[0] === 0x43 && bytes[1] === 0x42 && bytes[2] === 0x49 && bytes[3] === 0x4e) return 'CBIN';
+    return 'Desconhecido/patch binário';
+  }
+
+  $('run').addEventListener('click', async () => {
+    if (!originalFile || !alteredFile) return;
+    $('run').disabled = true;
+    $('run').textContent = 'PROCESSANDO…';
+    $('result').style.display = 'none';
+    try {
+      const [origBuf, altBuf] = await Promise.all([originalFile.arrayBuffer(), alteredFile.arrayBuffer()]);
+      const orig = new Uint8Array(origBuf);
+      const alt = new Uint8Array(altBuf);
+      const output = new Uint8Array(Math.max(orig.length, alt.length));
+      output.set(orig);
+      const overlap = Math.min(orig.length, alt.length);
+      let changed = 0;
+      for (let i = 0; i < overlap; i++) {
+        if (orig[i] !== alt[i]) changed++;
+        output[i] = alt[i];
+      }
+      if (alt.length > orig.length) output.set(alt.subarray(orig.length), orig.length);
+      const kept = Math.max(0, orig.length - alt.length);
+      const origMagic = magic(orig), altMagic = magic(alt);
+      const suspicious = origMagic !== altMagic;
+      $('warning').style.display = suspicious ? 'block' : 'none';
+
+      const outBlob = new Blob([output], {type:'application/octet-stream'});
+      if (outputUrl) URL.revokeObjectURL(outputUrl);
+      outputUrl = URL.createObjectURL(outBlob);
+      const originalExt = originalFile.name.includes('.') ? '.' + originalFile.name.split('.').pop() : '.bin';
+      const outName = 'assembly_atualizada' + originalExt;
+      const link = $('download');
+      link.href = outputUrl;
+      link.download = outName;
+
+      const outHash = await sha256(output.buffer);
+      $('summary').textContent = `Gerado por overlay posicional. Original: ${sizeText(orig.length)} (${origMagic}). Alterado: ${sizeText(alt.length)} (${altMagic}). Saída: ${outName}.`;
+      $('mChanged').textContent = changed.toLocaleString('pt-BR');
+      $('mKept').textContent = kept.toLocaleString('pt-BR');
+      $('mSize').textContent = sizeText(output.length);
+      $('outputHash').textContent = `SHA-256 da saída: ${outHash}`;
+      $('result').style.display = 'block';
+      $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+    } catch (err) {
+      alert('Não foi possível processar os arquivos: ' + err.message);
+    } finally {
+      $('run').disabled = false;
+      $('run').textContent = 'ATUALIZAR ASSEMBLY  →';
+    }
+  });
+})();
+</script>
+</body>
+</html>
